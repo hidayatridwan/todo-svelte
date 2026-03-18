@@ -1,9 +1,16 @@
 <script>
+	import { Toaster } from "$lib/components/ui/sonner";
 	import "../layout.css";
 	import GalleryVerticalEndIcon from "@lucide/svelte/icons/gallery-vertical-end";
 
 	let { children } = $props();
 </script>
+
+<svelte:head>
+	<link rel="icon" href="/favicon.png" />
+</svelte:head>
+
+<Toaster />
 
 <div
 	class="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10"

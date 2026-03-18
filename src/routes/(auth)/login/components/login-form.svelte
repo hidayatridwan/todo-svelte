@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
+	import { authApi } from "$lib/api/auth.api";
+	import { ApiError } from "$lib/types/api.types";
 	import { Button } from "$lib/components/ui/button/index.js";
 	import * as Card from "$lib/components/ui/card/index.js";
 	import {
@@ -11,11 +14,37 @@
 	import { Input } from "$lib/components/ui/input/index.js";
 	import { cn } from "$lib/utils.js";
 	import type { HTMLAttributes } from "svelte/elements";
+	import { toast } from "svelte-sonner";
 
 	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> =
 		$props();
 
 	const id = $props.id();
+
+	let email = $state("");
+	let password = $state("");
+	let loading = $state(false);
+
+	async function handleSubmit(e: SubmitEvent) {
+		e.preventDefault();
+		if (loading) return;
+		loading = true;
+
+		try {
+			await authApi.login({ email, password });
+			await goto("/dashboard", { replaceState: true });
+		} catch (err) {
+			let message = "An unexpected error occurred.";
+			if (err instanceof ApiError) {
+				message =
+					err.body?.error?.message ??
+					"Login failed. Please try again.";
+			}
+			toast.error(message);
+		} finally {
+			loading = false;
+		}
+	}
 </script>
 
 <div class={cn("flex flex-col gap-6", className)} {...restProps}>
@@ -27,7 +56,7 @@
 			>
 		</Card.Header>
 		<Card.Content>
-			<form>
+			<form onsubmit={handleSubmit}>
 				<FieldGroup>
 					<Field>
 						<Button variant="outline" type="button">
@@ -66,6 +95,7 @@
 							id="email-{id}"
 							type="email"
 							placeholder="m@example.com"
+							bind:value={email}
 							required
 						/>
 					</Field>
@@ -80,10 +110,17 @@
 								Forgot your password?
 							</a>
 						</div>
-						<Input id="password-{id}" type="password" required />
+						<Input
+							id="password-{id}"
+							type="password"
+							bind:value={password}
+							required
+						/>
 					</Field>
 					<Field>
-						<Button type="submit">Login</Button>
+						<Button type="submit" disabled={loading}>
+							{loading ? "Logging in…" : "Login"}
+						</Button>
 						<FieldDescription class="text-center">
 							Don't have an account? <a href="/signup">Sign up</a>
 						</FieldDescription>

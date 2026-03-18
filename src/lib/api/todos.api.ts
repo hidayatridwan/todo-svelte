@@ -1,0 +1,63 @@
+/**
+ * Todos API — example resource module
+ *
+ * Pattern to follow for every new resource:
+ *  1. Define the domain types here (or in api.types.ts)
+ *  2. Call http.get / post / put / delete with the typed generic
+ *  3. Export a plain object — no classes, no state
+ */
+
+import { http } from '$lib/api/client';
+import type { ApiResponse } from '$lib/types/api.types';
+
+// ── Domain types ──────────────────────────────────────────────────────────────
+export interface Todo {
+    id: string;
+    title: string;
+    description?: string;
+    completed: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface CreateTodoPayload {
+    title: string;
+    description?: string;
+}
+
+export interface UpdateTodoPayload {
+    title?: string;
+    description?: string;
+    completed?: boolean;
+}
+
+type TodoResponse = ApiResponse<Todo>;
+type TodoListResponse = ApiResponse<Todo[]>;
+
+// ── API ───────────────────────────────────────────────────────────────────────
+export const todosApi = {
+    /** GET /todos */
+    list(): Promise<TodoListResponse> {
+        return http.get<TodoListResponse>('/todos');
+    },
+
+    /** GET /todos/:id */
+    get(id: string): Promise<TodoResponse> {
+        return http.get<TodoResponse>(`/todos/${id}`);
+    },
+
+    /** POST /todos */
+    create(payload: CreateTodoPayload): Promise<TodoResponse> {
+        return http.post<TodoResponse>('/todos', payload);
+    },
+
+    /** PUT /todos/:id */
+    update(id: string, payload: UpdateTodoPayload): Promise<TodoResponse> {
+        return http.put<TodoResponse>(`/todos/${id}`, payload);
+    },
+
+    /** DELETE /todos/:id */
+    remove(id: string): Promise<void> {
+        return http.delete<void>(`/todos/${id}`);
+    },
+};

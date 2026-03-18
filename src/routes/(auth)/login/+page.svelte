@@ -1,6 +1,9 @@
 <script lang="ts">
 	import LoginForm from "./components/login-form.svelte";
-	import GalleryVerticalEndIcon from "@lucide/svelte/icons/gallery-vertical-end";
 </script>
+
+<svelte:head>
+	<title>Login | Todo Svelte</title>
+</svelte:head>
 
 <LoginForm />
