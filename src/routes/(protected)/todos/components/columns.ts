@@ -5,7 +5,7 @@ import { RenderComponentConfig } from "$lib/components/ui/data-table/render-help
 import RowActions from "./data-table-row-actions.svelte";
 
 /**
- * Todo table column definitions.
+ * Table column definitions for todos.
  * Extracted for reusability, testability, and clean separation of concerns.
  */
 export const todoColumns: ColumnDef<Todo>[] = [

@@ -2,6 +2,7 @@
     import {
         type ColumnDef,
         type PaginationState,
+        type VisibilityState,
         getCoreRowModel,
         getPaginationRowModel,
     } from "@tanstack/table-core";
@@ -12,6 +13,7 @@
     import DataTablePagination from "./data-table-pagination.svelte";
     import { todoColumns } from "./columns";
     import type { Todo } from "./types";
+    import DataTableToolbar from "./data-table-toolbar.svelte";
 
     let {
         data,
@@ -29,6 +31,8 @@
         onPaginationChange: (pagination: PaginationState) => void;
     } = $props();
 
+    let columnVisibility = $state<VisibilityState>({});
+
     const table = createSvelteTable<Todo>({
         get data() {
             return data;
@@ -37,6 +41,9 @@
         state: {
             get pagination() {
                 return pagination;
+            },
+            get columnVisibility() {
+                return columnVisibility;
             },
         },
         manualPagination: true,
@@ -48,12 +55,20 @@
                 typeof updater === "function" ? updater(pagination) : updater,
             );
         },
+        onColumnVisibilityChange: (updater) => {
+            if (typeof updater === "function") {
+                columnVisibility = updater(columnVisibility);
+            } else {
+                columnVisibility = updater;
+            }
+        },
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
     });
 </script>
 
 <div class="space-y-4">
+    <DataTableToolbar {table} />
     <!-- Table -->
     <div class="rounded-md border overflow-hidden">
         <Table.Root>

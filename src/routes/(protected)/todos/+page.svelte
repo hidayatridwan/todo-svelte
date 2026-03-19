@@ -3,6 +3,7 @@
     import DataTable from "./components/data-table.svelte";
     import type { Todo } from "./components/types";
     import { todosApi } from "$lib/api/todos.api";
+    import { searchStore } from "$lib/stores/search.store.svelte";
     import { toast } from "svelte-sonner";
 
     let todos = $state<Todo[]>([]);
@@ -11,9 +12,8 @@
     let totalRecords = $state(0);
     let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 });
 
-    // Single reactive effect — no onMount needed.
-    // Tracks pagination.pageIndex and pagination.pageSize as deps;
-    // fires once on mount, then again whenever pagination changes.
+    // Single reactive effect — tracks pagination and search changes.
+    // Fires on mount and whenever pagination, searchField, or searchValue changes.
     $effect(() => {
         const page = pagination.pageIndex + 1;
         const limit = pagination.pageSize;
@@ -21,7 +21,12 @@
         void (async () => {
             loading = true;
             try {
-                const response = await todosApi.list({ page, limit });
+                const response = await todosApi.list({
+                    page,
+                    limit,
+                    search_field: searchStore.searchField,
+                    search_value: searchStore.searchValue.trim(),
+                });
                 todos = response.data ?? [];
                 totalPages = response.meta?.total_pages ?? 0;
                 totalRecords = response.meta?.total_records ?? 0;
