@@ -3,7 +3,15 @@
 // ============================================================
 export interface ApiResponse<T> {
     data: T;
+    meta?: PaginationMeta;
     request_id: string;
+}
+
+export interface PaginationMeta {
+    page: number;
+    limit: number;
+    total_records: number;
+    total_pages: number;
 }
 
 export interface ErrorDetail {

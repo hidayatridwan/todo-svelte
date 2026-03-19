@@ -34,11 +34,25 @@ export interface UpdateTodoPayload {
 type TodoResponse = ApiResponse<Todo>;
 type TodoListResponse = ApiResponse<Todo[]>;
 
+export interface ListTodosParams {
+    page?: number;
+    limit?: number;
+    search_field?: string;
+    search_value?: string;
+}
+
 // ── API ───────────────────────────────────────────────────────────────────────
 export const todosApi = {
     /** GET /todos */
-    list(): Promise<TodoListResponse> {
-        return http.get<TodoListResponse>('/todos');
+    list(params: ListTodosParams = {}): Promise<TodoListResponse> {
+        return http.get<TodoListResponse>('/todos', {
+            params: {
+                ...(params.page ? { page: params.page } : {}),
+                ...(params.limit ? { limit: params.limit } : {}),
+                ...(params.search_field ? { search_field: params.search_field } : {}),
+                ...(params.search_value ? { search_value: params.search_value } : {}),
+            },
+        });
     },
 
     /** GET /todos/:id */
