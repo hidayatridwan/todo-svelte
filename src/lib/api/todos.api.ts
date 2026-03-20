@@ -31,6 +31,16 @@ export interface UpdateTodoPayload {
     completed?: boolean;
 }
 
+export type TodoSortField =
+    | "id"
+    | "title"
+    | "description"
+    | "completed"
+    | "created_at"
+    | "updated_at";
+
+export type SortOrder = "asc" | "desc";
+
 type TodoResponse = ApiResponse<Todo>;
 type TodoListResponse = ApiResponse<Todo[]>;
 
@@ -39,6 +49,9 @@ export interface ListTodosParams {
     limit?: number;
     search_field?: string;
     search_value?: string;
+    completed?: string; // Format: "true,false" atau "true" atau "false"
+    sort_field?: TodoSortField;
+    sort_order?: SortOrder;
 }
 
 // ── API ───────────────────────────────────────────────────────────────────────
@@ -51,6 +64,9 @@ export const todosApi = {
                 ...(params.limit ? { limit: params.limit } : {}),
                 ...(params.search_field ? { search_field: params.search_field } : {}),
                 ...(params.search_value ? { search_value: params.search_value } : {}),
+                ...(params.completed ? { completed: params.completed } : {}),
+                ...(params.sort_field ? { sort_field: params.sort_field } : {}),
+                ...(params.sort_order ? { sort_order: params.sort_order } : {}),
             },
         });
     },

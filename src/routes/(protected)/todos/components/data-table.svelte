@@ -3,8 +3,13 @@
         type ColumnDef,
         type PaginationState,
         type VisibilityState,
+        type ColumnFiltersState,
+        type SortingState,
         getCoreRowModel,
         getPaginationRowModel,
+        getFacetedRowModel,
+        getFacetedUniqueValues,
+        getFilteredRowModel,
     } from "@tanstack/table-core";
     import { createSvelteTable } from "$lib/components/ui/data-table/data-table.svelte.js";
     import FlexRender from "$lib/components/ui/data-table/flex-render.svelte";
@@ -22,6 +27,9 @@
         totalPages,
         totalRecords,
         onPaginationChange,
+        onColumnFiltersChange,
+        sorting = [],
+        onSortingChange,
     }: {
         data: Todo[];
         isLoading: boolean;
@@ -29,9 +37,13 @@
         totalPages: number;
         totalRecords: number;
         onPaginationChange: (pagination: PaginationState) => void;
+        onColumnFiltersChange?: (columnFilters: ColumnFiltersState) => void;
+        sorting?: SortingState;
+        onSortingChange?: (sorting: SortingState) => void;
     } = $props();
 
     let columnVisibility = $state<VisibilityState>({});
+    let columnFilters = $state<ColumnFiltersState>([]);
 
     const table = createSvelteTable<Todo>({
         get data() {
@@ -45,8 +57,15 @@
             get columnVisibility() {
                 return columnVisibility;
             },
+            get columnFilters() {
+                return columnFilters;
+            },
+            get sorting() {
+                return sorting;
+            },
         },
         manualPagination: true,
+        manualSorting: true,
         get pageCount() {
             return totalPages;
         },
@@ -62,8 +81,24 @@
                 columnVisibility = updater;
             }
         },
+        onColumnFiltersChange: (updater) => {
+            if (typeof updater === "function") {
+                columnFilters = updater(columnFilters);
+            } else {
+                columnFilters = updater;
+            }
+            onColumnFiltersChange?.(columnFilters);
+        },
+        onSortingChange: (updater) => {
+            const nextSorting =
+                typeof updater === "function" ? updater(sorting) : updater;
+            onSortingChange?.(nextSorting);
+        },
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getFacetedRowModel: getFacetedRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
     });
 </script>
 

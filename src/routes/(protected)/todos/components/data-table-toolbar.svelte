@@ -4,12 +4,16 @@
 	import * as Select from "$lib/components/ui/select/index.js";
 	import DataTableViewOptions from "./data-table-view-options.svelte";
 	import { searchStore } from "$lib/stores/search.store.svelte";
+	import DataTableFacetedFilter from "./data-table-faceted-filter.svelte";
+	import { completed } from "./columns";
 
 	let {
 		table,
 	}: {
 		table: Table<TData>;
 	} = $props();
+
+	const completedCol = $derived(table.getColumn("completed"));
 
 	const searchFields = [
 		{
@@ -57,6 +61,14 @@
 					(e.target as HTMLInputElement).value,
 				)}
 		/>
+
+		{#if completedCol}
+			<DataTableFacetedFilter
+				column={completedCol}
+				title="Completed"
+				options={completed}
+			/>
+		{/if}
 	</div>
 	<DataTableViewOptions {table} />
 </div>

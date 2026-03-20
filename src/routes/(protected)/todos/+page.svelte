@@ -1,8 +1,12 @@
 <script lang="ts">
-    import type { PaginationState } from "@tanstack/table-core";
+    import type {
+        PaginationState,
+        ColumnFiltersState,
+        SortingState,
+    } from "@tanstack/table-core";
     import DataTable from "./components/data-table.svelte";
     import type { Todo } from "./components/types";
-    import { todosApi } from "$lib/api/todos.api";
+    import { todosApi, type ListTodosParams } from "$lib/api/todos.api";
     import { searchStore } from "$lib/stores/search.store.svelte";
     import { toast } from "svelte-sonner";
 
@@ -11,12 +15,49 @@
     let totalPages = $state(0);
     let totalRecords = $state(0);
     let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 });
+    let columnFilters = $state<ColumnFiltersState>([]);
+    let sorting = $state<SortingState>([]);
 
-    // Single reactive effect — tracks pagination and search changes.
-    // Fires on mount and whenever pagination, searchField, or searchValue changes.
+    /**
+     * Extract completed filter from columnFilters
+     * Returns format: "true,false" atau "true" atau "false"
+     */
+    const getCompletedFilter = (
+        filters: ColumnFiltersState,
+    ): string | undefined => {
+        const completedFilter = filters.find((f) => f.id === "completed");
+        if (!completedFilter?.value || !Array.isArray(completedFilter.value)) {
+            return undefined;
+        }
+        return (completedFilter.value as string[]).join(",");
+    };
+
+    const getSortParams = (
+        nextSorting: SortingState,
+    ): Pick<ListTodosParams, "sort_field" | "sort_order"> => {
+        const [currentSort] = nextSorting;
+
+        if (!currentSort) {
+            return {};
+        }
+
+        return {
+            sort_field: currentSort.id as NonNullable<
+                ListTodosParams["sort_field"]
+            >,
+            sort_order: currentSort.desc ? "desc" : "asc",
+        };
+    };
+
+    /**
+     * Load todos dengan filter, pagination, dan search
+     * Reaktif terhadap perubahan pagination, search, columnFilters, dan sorting
+     */
     $effect(() => {
         const page = pagination.pageIndex + 1;
         const limit = pagination.pageSize;
+        const completed = getCompletedFilter(columnFilters);
+        const sortParams = getSortParams(sorting);
 
         void (async () => {
             loading = true;
@@ -26,6 +67,8 @@
                     limit,
                     search_field: searchStore.searchField,
                     search_value: searchStore.searchValue.trim(),
+                    completed,
+                    ...sortParams,
                 });
                 todos = response.data ?? [];
                 totalPages = response.meta?.total_pages ?? 0;
@@ -47,7 +90,16 @@
     data={todos}
     isLoading={loading}
     {pagination}
+    {sorting}
     {totalPages}
     {totalRecords}
     onPaginationChange={(val) => (pagination = val)}
+    onColumnFiltersChange={(val) => (columnFilters = val)}
+    onSortingChange={(val) => {
+        sorting = val;
+        pagination = {
+            ...pagination,
+            pageIndex: 0,
+        };
+    }}
 />
