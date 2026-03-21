@@ -7,7 +7,7 @@
     import { Button } from "$lib/components/ui/button/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import { cn } from "$lib/utils";
-    import type { Todo } from "./types";
+    import type { Todo } from "../../types/todo.type";
 
     interface Props {
         column: Column<Todo, unknown>;

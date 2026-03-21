@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="TData">
     import {
         type ColumnDef,
         type PaginationState,
@@ -15,13 +15,12 @@
     import FlexRender from "$lib/components/ui/data-table/flex-render.svelte";
     import * as Table from "$lib/components/ui/table/index.js";
     import { Skeleton } from "$lib/components/ui/skeleton/index.js";
-    import DataTablePagination from "./data-table-pagination.svelte";
-    import { todoColumns } from "./columns";
-    import type { Todo } from "./types";
     import DataTableToolbar from "./data-table-toolbar.svelte";
+    import DataTablePagination from "./data-table-pagination.svelte";
 
     let {
         data,
+        columns,
         isLoading,
         pagination = { pageIndex: 0, pageSize: 10 },
         totalPages,
@@ -30,8 +29,10 @@
         onColumnFiltersChange,
         sorting = [],
         onSortingChange,
+        onUpdated,
     }: {
-        data: Todo[];
+        data: TData[];
+        columns: ColumnDef<TData>[];
         isLoading: boolean;
         pagination: PaginationState;
         totalPages: number;
@@ -40,16 +41,19 @@
         onColumnFiltersChange?: (columnFilters: ColumnFiltersState) => void;
         sorting?: SortingState;
         onSortingChange?: (sorting: SortingState) => void;
+        onUpdated?: () => void | Promise<void>;
     } = $props();
 
     let columnVisibility = $state<VisibilityState>({});
     let columnFilters = $state<ColumnFiltersState>([]);
 
-    const table = createSvelteTable<Todo>({
+    const table = createSvelteTable<TData>({
         get data() {
             return data;
         },
-        columns: todoColumns as ColumnDef<Todo>[],
+        get columns() {
+            return columns;
+        },
         state: {
             get pagination() {
                 return pagination;
@@ -75,18 +79,16 @@
             );
         },
         onColumnVisibilityChange: (updater) => {
-            if (typeof updater === "function") {
-                columnVisibility = updater(columnVisibility);
-            } else {
-                columnVisibility = updater;
-            }
+            columnVisibility =
+                typeof updater === "function"
+                    ? updater(columnVisibility)
+                    : updater;
         },
         onColumnFiltersChange: (updater) => {
-            if (typeof updater === "function") {
-                columnFilters = updater(columnFilters);
-            } else {
-                columnFilters = updater;
-            }
+            columnFilters =
+                typeof updater === "function"
+                    ? updater(columnFilters)
+                    : updater;
             onColumnFiltersChange?.(columnFilters);
         },
         onSortingChange: (updater) => {
@@ -103,11 +105,10 @@
 </script>
 
 <div class="space-y-4">
-    <DataTableToolbar {table} />
-    <!-- Table -->
+    <DataTableToolbar {table} {onUpdated} />
+
     <div class="rounded-md border overflow-hidden">
         <Table.Root>
-            <!-- Header (always visible) -->
             <Table.Header>
                 {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
                     <Table.Row>
@@ -125,13 +126,11 @@
                 {/each}
             </Table.Header>
 
-            <!-- Body (conditional rendering) -->
             <Table.Body>
                 {#if isLoading}
-                    <!-- Loading skeleton rows -->
-                    {#each Array(5) as _, idx (idx)}
+                    {#each Array.from({ length: 5 }, (_, i) => i) as idx (idx)}
                         <Table.Row>
-                            {#each todoColumns as _, colIdx (colIdx)}
+                            {#each columns as column, colIdx (column.id ?? colIdx)}
                                 <Table.Cell>
                                     <Skeleton
                                         class="h-8 w-full animate-pulse"
@@ -141,10 +140,9 @@
                         </Table.Row>
                     {/each}
                 {:else if data.length === 0}
-                    <!-- Empty state -->
                     <Table.Row>
                         <Table.Cell
-                            colspan={todoColumns.length}
+                            colspan={columns.length}
                             class="h-24 text-center"
                         >
                             <p class="text-muted-foreground">
@@ -153,7 +151,6 @@
                         </Table.Cell>
                     </Table.Row>
                 {:else}
-                    <!-- Data rows -->
                     {#each table.getRowModel().rows as row (row.id)}
                         <Table.Row
                             data-state={row.getIsSelected() && "selected"}
@@ -173,6 +170,5 @@
         </Table.Root>
     </div>
 
-    <!-- Pagination footer -->
     <DataTablePagination {table} {totalRecords} />
 </div>

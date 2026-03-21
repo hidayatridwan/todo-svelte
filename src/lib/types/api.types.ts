@@ -46,10 +46,16 @@ export interface RegisterRequest {
 export interface AuthResponse {
     access_token: string;
 }
+export interface UserResponse {
+    id: string;
+    full_name: string;
+    email: string;
+}
 
 export type LoginResponse = ApiResponse<AuthResponse>;
 export type RefreshResponse = ApiResponse<AuthResponse>;
 export type RegisterResponse = ApiResponse<AuthResponse>;
+export type UserProfileResponse = ApiResponse<UserResponse>;
 
 // ============================================================
 // HTTP Client Types

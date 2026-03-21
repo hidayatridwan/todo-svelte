@@ -1,6 +1,5 @@
-<script lang="ts">
-    import type { Table as TableType } from "@tanstack/table-core";
-    import type { Todo } from "./types";
+<script lang="ts" generics="TData">
+    import type { Table } from "@tanstack/table-core";
     import { Button } from "$lib/components/ui/button/index.js";
     import * as Select from "$lib/components/ui/select/index.js";
     import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
@@ -8,10 +7,8 @@
     import ChevronsLeftIcon from "@lucide/svelte/icons/chevrons-left";
     import ChevronsRightIcon from "@lucide/svelte/icons/chevrons-right";
 
-    let {
-        table,
-        totalRecords,
-    }: { table: TableType<Todo>; totalRecords: number } = $props();
+    let { table, totalRecords }: { table: Table<TData>; totalRecords: number } =
+        $props();
 
     const { pageIndex, pageSize } = $derived.by(
         () => table.getState().pagination,
@@ -19,7 +16,6 @@
 </script>
 
 <div class="flex items-center justify-between px-2 py-4">
-    <!-- Results info -->
     <div class="text-muted-foreground flex-1 text-sm">
         {#if totalRecords === 0}
             0 results
@@ -27,14 +23,11 @@
             {pageIndex * pageSize + 1} - {Math.min(
                 (pageIndex + 1) * pageSize,
                 totalRecords,
-            )} of
-            {totalRecords} results
+            )} of {totalRecords} results
         {/if}
     </div>
 
-    <!-- Controls -->
     <div class="flex items-center space-x-6 lg:space-x-8">
-        <!-- Rows per page -->
         <div class="flex items-center space-x-2">
             <p class="text-sm font-medium">Rows per page</p>
             <Select.Root
@@ -58,12 +51,10 @@
             </Select.Root>
         </div>
 
-        <!-- Page indicator -->
         <div class="flex w-25 items-center justify-center text-sm font-medium">
             Page {pageIndex + 1} of {table.getPageCount()}
         </div>
 
-        <!-- Navigation buttons -->
         <div class="flex items-center space-x-2">
             <Button
                 variant="outline"

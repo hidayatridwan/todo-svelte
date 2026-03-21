@@ -12,8 +12,13 @@
 	import LogOutIcon from "@lucide/svelte/icons/log-out";
 	import SparklesIcon from "@lucide/svelte/icons/sparkles";
 
-	let { user }: { user: { name: string; email: string; avatar: string } } =
-		$props();
+	interface UserData {
+		full_name: string;
+		email: string;
+		avatar: string;
+	}
+
+	let { user }: { user: UserData } = $props();
 	const sidebar = useSidebar();
 
 	async function handleLogout() {
@@ -33,7 +38,10 @@
 						{...props}
 					>
 						<Avatar.Root class="size-8 rounded-lg">
-							<Avatar.Image src={user.avatar} alt={user.name} />
+							<Avatar.Image
+								src={user.avatar}
+								alt={user.full_name}
+							/>
 							<Avatar.Fallback class="rounded-lg"
 								>CN</Avatar.Fallback
 							>
@@ -41,7 +49,8 @@
 						<div
 							class="grid flex-1 text-start text-sm leading-tight"
 						>
-							<span class="truncate font-medium">{user.name}</span
+							<span class="truncate font-medium"
+								>{user.full_name}</span
 							>
 							<span class="truncate text-xs">{user.email}</span>
 						</div>
@@ -60,7 +69,10 @@
 						class="flex items-center gap-2 px-1 py-1.5 text-start text-sm"
 					>
 						<Avatar.Root class="size-8 rounded-lg">
-							<Avatar.Image src={user.avatar} alt={user.name} />
+							<Avatar.Image
+								src={user.avatar}
+								alt={user.full_name}
+							/>
 							<Avatar.Fallback class="rounded-lg"
 								>CN</Avatar.Fallback
 							>
@@ -68,7 +80,8 @@
 						<div
 							class="grid flex-1 text-start text-sm leading-tight"
 						>
-							<span class="truncate font-medium">{user.name}</span
+							<span class="truncate font-medium"
+								>{user.full_name}</span
 							>
 							<span class="truncate text-xs">{user.email}</span>
 						</div>

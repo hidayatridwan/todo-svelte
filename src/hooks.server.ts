@@ -2,23 +2,24 @@ import { redirect, type Handle } from "@sveltejs/kit";
 
 export const handle: Handle = async ({ event, resolve }) => {
     const token = event.cookies.get('refresh_token');
-    const path = event.url.pathname;
-    const isAuthRoute = path.startsWith('/login') || path.startsWith('/signup');
-    const isProtectedRoute = path.startsWith('/dashboard') || path.startsWith('/tasks');
+    const routeId = event.route.id ?? '';
 
-    // Redirect root to login so `/` never resolves to a 404 page
-    if (path === '/') {
+    const isAuthRoute = routeId.includes('(auth)');
+    const isProtectedRoute = routeId.includes('(protected)');
+
+    // root redirect
+    if (event.url.pathname === '/') {
         throw redirect(302, '/login');
     }
 
-    // Block protected pages when not authenticated
-    if (!token && isProtectedRoute) {
-        throw redirect(302, '/login');
-    }
-
-    // Prevent authenticated users from returning to auth pages
+    // sudah login, jangan ke auth
     if (token && isAuthRoute) {
         throw redirect(302, '/dashboard');
+    }
+
+    // belum login, jangan ke protected
+    if (!token && isProtectedRoute) {
+        throw redirect(302, '/login');
     }
 
     return resolve(event);

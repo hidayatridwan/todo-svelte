@@ -6,11 +6,10 @@
 	import { useSidebar } from "./context.svelte.js";
 
 	let {
-		ref = $bindable(null),
 		class: className,
 		onclick,
 		...restProps
-	}: ComponentProps<typeof Button> & {
+	}: Omit<ComponentProps<typeof Button>, "ref"> & {
 		onclick?: (e: MouseEvent) => void;
 	} = $props();
 
